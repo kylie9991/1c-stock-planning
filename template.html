@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>План закупок • Два склада</title>
+<style>
+body{background:#eff3f6;color:#122f45;font:16px/1.45 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;margin:0}main{max-width:1070px;margin:auto;padding:3vw}header{color:#08675f;font-size:13px;font-weight:bold;letter-spacing:1.6px}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.04em;margin:12px 0}section,nav{display:flex;flex-wrap:wrap;gap:15px;align-items:center}nav{justify-content:space-between}select{font:inherit;border:1px solid #8da6b6;border-radius:6px;padding:7px;background:white}section{background:#112e47;color:white;padding:22px;border-radius:12px;margin:17px 0}article{flex:1;min-width:166px}strong{display:block;color:#78e3ca;font-size:27px}div{overflow:auto;border-radius:12px}table{width:100%;border-collapse:collapse;white-space:nowrap;background:white;text-align:right}td,th{padding:9px 13px;border-bottom:1px solid #e7eef3}th{font-size:14px;background:#dce7eb}td:first-child,th:first-child{text-align:left}td:nth-child(2){color:#087968;font-weight:600}small{color:#496174}a{color:#03675d}
+</style><main><header>ИВАН КУЛАКОВ / 1С / УЧЕБНЫЕ ДАННЫЕ</header>
+<nav><h1>План закупок двух складов</h1><label>Запас на <select id="days"><option value="7">7 дней</option><option value="14" selected>14 дней</option><option value="21">21 день</option></select></label></nav>
+<section id="summary" aria-live="polite"></section>
+<p>Сначала перемещаем свободные остатки. Затем округляем заказ каждого склада вверх до целой упаковки.</p>
+<div><table><thead><tr><th>Товар</th><th>Переместить, шт.</th><th>Заказ А, шт.</th><th>Заказ Б, шт.</th><th>К оплате, ₽</th><th>Снижение заказа, ₽</th></tr></thead><tbody id="items"></tbody></table></div>
+<p><small>Разница в стоимости заказа не учитывает логистику. Цены учебные. <a href="https://github.com/kylie9991/1c-stock-planning">Методика и код</a></small></p></main>
+<script>
+const data=/*DATA*/[],el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru-RU')
+function show(){
+ const rows=data.filter(v=>v[1]===+el('days').value).sort((a,b)=>b[9]-a[9]),sum=i=>rows.reduce((s,v)=>s+v[i],0)
+ el('summary').innerHTML=['Без перемещений','К оплате поставщику','Снижение заказа','Переместить'].map((l,i)=>'<article>'+l+'<strong>'+fmt([sum(8),sum(9),sum(8)-sum(9),sum(4)+sum(5)][i])+(i===3?' шт.':' ₽')+'</strong></article>').join('')
+ const body=el('items');body.replaceChildren()
+ for(const [name,d,ta,tb,ab,ba,a,b,base,cost] of rows){
+ const tr=body.insertRow()
+ for(const v of [name,ab?'А → Б  '+ab:ba?'Б → А  '+ba:'—',a,b,fmt(cost),fmt(base-cost)])tr.insertCell().textContent=v
+ }
+}
+el('days').onchange=show;show()
+</script></html>
